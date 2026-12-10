@@ -4,22 +4,56 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827"><title>Kaftan Yar 😄</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#334155,#0f172a 60%);color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(100%,520px);padding:32px;border:1px solid #475569;border-radius:28px;background:#172033eF;box-shadow:0 24px 80px #0008;text-align:center}h1{font-size:clamp(2rem,7vw,3rem);margin:8px 0}p{color:#cbd5e1;line-height:1.6}.emoji{font-size:3.5rem}button{border:0;border-radius:14px;padding:15px 22px;font-size:1rem;font-weight:750;cursor:pointer;background:#38bdf8;color:#082f49;margin:8px}button:disabled{opacity:.55;cursor:wait}.muted{font-size:.85rem;color:#94a3b8}.hidden{display:none}video,img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-top:16px}#status{min-height:28px;color:#bae6fd;font-weight:650}#count{font-size:3rem;font-weight:800;margin:10px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#334155,#0f172a 60%);color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(100%,520px);padding:32px;border:1px solid #475569;border-radius:28px;background:#172033ef;box-shadow:0 24px 80px #0008;text-align:center}h1{font-size:clamp(2rem,7vw,3rem);margin:8px 0}p{color:#cbd5e1;line-height:1.6}.emoji{font-size:3.5rem}button{border:0;border-radius:14px;padding:15px 22px;font-size:1rem;font-weight:750;cursor:pointer;background:#38bdf8;color:#082f49;margin:8px}button:disabled{opacity:.55;cursor:wait}.muted{font-size:.85rem;color:#94a3b8}.notice{padding:14px;border:1px solid #fbbf24;border-radius:14px;background:#78350f55;color:#fef3c7;text-align:left}.hidden{display:none}video,img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-top:16px}#status{min-height:28px;color:#bae6fd;font-weight:650}#count{font-size:3rem;font-weight:800;margin:10px}
 </style></head>
 <body><main class="card">
 <div class="emoji">🎭</div><h1>Kaftan Yar!</h1>
-<p>Diyaar ma u tahay tijaabo yar? Riix badhanka hoose. Kaamiradu waxay shaqaynaysaa oo keliya marka aad oggolaato.</p>
-<button id="start">Fur Camera 📸</button>
+<p>Diyaar ma u tahay tijaabo yar? Kaamiradu waxay furmaysaa marka aad badhanka riixdo oo aad oggolaato browser-ka.</p>
+<p class="notice"><strong>Ogeysiis muhiim ah:</strong> Haddii aad sii waddo oo aad sawirka qaaddo, sawirka waxaa loo diri doonaa Telegram-ka milkiilaha bogga. Sawirka lama qaadayo ilaa aad riixdo badhanka oo aad oggolaato kaamirada.</p>
+<button id="start">Waan fahmay — Fur Camera 📸</button>
 <div id="status" role="status" aria-live="polite"></div><div id="count" class="hidden"></div>
 <video id="video" class="hidden" autoplay playsinline muted></video>
 <canvas id="canvas" class="hidden"></canvas><img id="photo" class="hidden" alt="Sawirka aad hadda qaaday">
-<div id="reveal" class="hidden"><h2>😂 WAA LAGU KAFTAMAY!</h2><p>Ha welwelin — sawirka laguma dirin meelna, lagumana kaydin. Boggan keliya ayuu ka muuqdaa inta aad furan tahay.</p><button id="again">Mar kale isku day</button></div>
-<p class="muted">Oggolaanshaha kaamirada adiga ayaa bixinaya. Sawirka laguma kaydiyo server.</p>
+<div id="reveal" class="hidden"><h2>😂 WAA LAGU KAFTAMAY!</h2><p id="delivery">Sawirka waa la qaaday.</p><button id="again">Mar kale isku day</button></div>
+<p class="muted">Adiga ayaa bilaabaya sawir-qaadista, browser-kana adiga ayaa oggolaanshaha kaamirada siinaya. Sawirka waxaa loo diraa Telegram oo keliya marka sawir-qaadistu dhammaato.</p>
 </main>
 <script>
-const start=document.querySelector('#start'),video=document.querySelector('#video'),canvas=document.querySelector('#canvas'),photo=document.querySelector('#photo'),status=document.querySelector('#status'),count=document.querySelector('#count'),reveal=document.querySelector('#reveal');let stream=null,timer=null;
+const start=document.querySelector('#start'),video=document.querySelector('#video'),canvas=document.querySelector('#canvas'),photo=document.querySelector('#photo'),status=document.querySelector('#status'),count=document.querySelector('#count'),reveal=document.querySelector('#reveal'),delivery=document.querySelector('#delivery');
+let stream=null,timer=null,busy=false;
 function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
-start.addEventListener('click',async()=>{start.disabled=true;status.textContent='Sugaya oggolaanshaha kaamirada…';try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;video.classList.remove('hidden');status.textContent='Kaamiradu way furantay!';let n=5;count.textContent=n;count.classList.remove('hidden');timer=setInterval(()=>{n--;count.textContent=n;if(n<=0){clearInterval(timer);canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);photo.src=canvas.toDataURL('image/png');photo.classList.remove('hidden');video.classList.add('hidden');count.classList.add('hidden');stopCamera();reveal.classList.remove('hidden');status.textContent='Sawirka waa la qaaday — kaftan uun!';start.classList.add('hidden')}},1000)}catch(e){status.textContent=e.name==='NotAllowedError'?'Ma aadan oggolaan kaamirada. Haddii aad rabto, oggolow browser-ka kadib isku day.':'Kaamirada lama furi karin. Hubi in boggu HTTPS yahay oo kaamiradu shaqaynayso.';start.disabled=false}});
-document.querySelector('#again').addEventListener('click',()=>{photo.classList.add('hidden');reveal.classList.add('hidden');start.classList.remove('hidden');start.disabled=false;status.textContent='';photo.removeAttribute('src')});
+async function sendPhoto(dataUrl){
+  const response=await fetch('/api/send-photo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo:dataUrl})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Sawirka lama diri karin.');
+}
+start.addEventListener('click',async()=>{
+  if(busy)return;busy=true;start.disabled=true;status.textContent='Sugaya oggolaanshaha kaamirada…';
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Browser-kan ma taageerayo kaamirada. Fadlan isticmaal HTTPS iyo browser casri ah.');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    video.srcObject=stream;video.classList.remove('hidden');await video.play();
+    status.textContent='Kaamiradu way furantay! Sawirku wuxuu dhacayaa 5 ilbiriqsi kadib.';
+    let n=5;count.textContent=n;count.classList.remove('hidden');
+    timer=setInterval(async()=>{
+      n--;count.textContent=n;
+      if(n<=0){
+        clearInterval(timer);timer=null;
+        try{
+          if(!video.videoWidth||!video.videoHeight)throw new Error('Kaamiradu wali diyaar ma aha. Mar kale isku day.');
+          canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+          canvas.getContext('2d').drawImage(video,0,0);
+          const dataUrl=canvas.toDataURL('image/jpeg',0.88);
+          photo.src=dataUrl;photo.classList.remove('hidden');video.classList.add('hidden');count.classList.add('hidden');stopCamera();
+          reveal.classList.remove('hidden');start.classList.add('hidden');
+          status.textContent='Sawirka waa la qaaday. Waxaa loo dirayaa Telegram…';
+          delivery.textContent='Sawirka waa la qaaday; dirista Telegram ayaa socota…';
+          try{await sendPhoto(dataUrl);status.textContent='Sawirka si guul leh ayaa loogu diray Telegram.';delivery.textContent='Sawirka si guul leh ayaa loogu diray Telegram-ka milkiilaha bogga.'}
+          catch(err){status.textContent='Sawirka Telegram looma diri karin.';delivery.textContent='Sawirka wuxuu ku muuqdaa boggan, laakiin Telegram looma dirin. Fadlan milkiiluhu ha hubiyo isku-xirka bot-ka.'}
+        }catch(err){status.textContent=err.message;stopCamera();start.disabled=false;busy=false;count.classList.add('hidden')}
+      }
+    },1000);
+  }catch(e){status.textContent=e.name==='NotAllowedError'?'Ma aadan oggolaan kaamirada. Wax sawir ah lama qaadin.':e.message||'Kaamirada lama furi karin.';stopCamera();start.disabled=false;busy=false}
+});
+document.querySelector('#again').addEventListener('click',()=>{photo.classList.add('hidden');reveal.classList.add('hidden');start.classList.remove('hidden');start.disabled=false;busy=false;status.textContent='';delivery.textContent='';photo.removeAttribute('src')});
 window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer);stopCamera()});
 </script></body></html>
